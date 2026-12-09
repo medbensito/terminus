@@ -2,7 +2,7 @@
 
 Le launcher de mes apps, façon Steam. Bibliothèque à gauche, page de l'app à droite, bouton **LANCER** : l'app s'ouvre dans la fenêtre de TERMINUS, sous une barre « ← Bibliothèque ».
 
-Version **0.2.0** (M2). Apps : NEXUS, OPTIMUS. Mise à jour automatique depuis GitHub.
+Version **0.3.0** (refonte « Plan de ligne »). Apps : NEXUS, OPTIMUS. Mise à jour automatique depuis GitHub.
 
 ---
 
