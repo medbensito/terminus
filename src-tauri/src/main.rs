@@ -1,0 +1,6 @@
+// Pas de console noire derrière TERMINUS sous Windows.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+fn main() {
+    terminus_lib::run()
+}
