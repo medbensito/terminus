@@ -15,7 +15,7 @@ type Phase =
 
 const EVERY = 6 * 60 * 60 * 1000;
 
-export function UpdateBanner() {
+export function UpdateNotice() {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [hidden, setHidden] = useState<string | null>(null);
   const busy = useRef(false);
@@ -70,28 +70,30 @@ export function UpdateBanner() {
   if (phase.kind === "available" && hidden === phase.update.version) return null;
 
   return (
-    <div className="update" role="status">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-      </svg>
+    <div className="notice" role="status">
+      <span className="notice-tag">Info</span>
       {phase.kind === "available" && (
         <>
-          <span>
-            Nouvelle version de TERMINUS : <strong>{phase.update.version}</strong>
+          <span className="notice-text">
+            Nouvelle version de TERMINUS : <strong className="num">{phase.update.version}</strong>
           </span>
-          <button className="primary small" onClick={() => void install(phase.update)}>Installer maintenant</button>
-          <button className="ghost small" onClick={() => setHidden(phase.update.version)}>Plus tard</button>
+          <button className="go small" onClick={() => void install(phase.update)}>Installer maintenant</button>
+          <button className="quiet small" onClick={() => setHidden(phase.update.version)}>Plus tard</button>
         </>
       )}
       {phase.kind === "downloading" && (
-        <span>
-          Téléchargement de la version {phase.version}… {phase.pct !== null ? `${phase.pct} %` : ""} TERMINUS va redémarrer.
+        <span className="notice-text">
+          Téléchargement de la version <span className="num">{phase.version}</span>
+          {phase.pct !== null ? <span className="num"> : {phase.pct} %</span> : null}. TERMINUS va redémarrer.
+          <span className="notice-bar" aria-hidden="true">
+            <span style={{ width: `${phase.pct ?? 8}%` }} />
+          </span>
         </span>
       )}
       {phase.kind === "error" && (
         <>
-          <span>La mise à jour a échoué ({phase.message}).</span>
-          <button className="primary small" onClick={() => void install(phase.update)}>Réessayer</button>
+          <span className="notice-text">La mise à jour a échoué : {phase.message}.</span>
+          <button className="go small" onClick={() => void install(phase.update)}>Réessayer</button>
         </>
       )}
     </div>

@@ -8,12 +8,12 @@ export interface AppEntry {
   name: string;
   initial: string;
   tag: string;
-  kicker: string;
+  /** Ce que fait l'app, en une ligne, sous son nom. */
+  role: string;
   about: string;
-  /** Couleur de la vignette, texte de la vignette, fond de la bannière. */
+  /** Couleur de ligne de l'app, et couleur du texte posé dessus. */
   color: string;
   ink: string;
-  hero: string;
   art: HeroArt;
   /** Adresse de l'app ; vide tant qu'elle n'est pas renseignée. */
   url: string;
@@ -27,12 +27,11 @@ const DEFAULTS: AppEntry[] = [
     name: "NEXUS",
     initial: "N",
     tag: "Planning · CarrierWeb",
-    kicker: "ASSISTANT DE LIVRAISON",
+    role: "Assistant de livraison",
     about:
       "Lit le planning Excel du jour, suit les véhicules dans CarrierWeb et prévient avant chaque vague de mise à quai. Reportings Ponctualité et Mise à quai.",
     color: "#FFC21A",
     ink: "#14213A",
-    hero: "#14213A",
     art: "frise",
     url: "",
   },
@@ -41,18 +40,18 @@ const DEFAULTS: AppEntry[] = [
     name: "OPTIMUS",
     initial: "O",
     tag: "Optimisation de tournées",
-    kicker: "OPTIMISATION DE TOURNÉES",
+    role: "Optimisation de tournées",
     about:
       "Lit les prévisions du jour et propose le planning de livraison complet (tournées, véhicules, mises à quai), à retoucher puis exporter au format officiel.",
     color: "#C8102E",
     ink: "#FFFFFF",
-    hero: "#5E0A18",
     art: "graphique",
     url: "",
   },
 ];
 
 const KEY_URLS = "terminus.urls";
+const KEY_DEPARTS = "terminus.departs";
 const KEY_LAST = "terminus.last";
 
 function readUrls(): Record<string, string> {
@@ -116,4 +115,38 @@ export function normalizeUrl(input: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Heure du dernier lancement de chaque app (horodatage ms). */
+export function loadDeparts(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(KEY_DEPARTS);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveDepart(id: string, at: number): Record<string, number> {
+  const all = loadDeparts();
+  all[id] = at;
+  try {
+    localStorage.setItem(KEY_DEPARTS, JSON.stringify(all));
+  } catch {
+    /* sans importance */
+  }
+  return all;
+}
+
+/** « aujourd'hui 08:42 », « hier 17:05 », « 03/12 09:10 » ou « jamais ». */
+export function formatDepart(at: number | undefined, now = new Date()): string {
+  if (!at) return "Jamais";
+  const d = new Date(at);
+  const hm = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff === 0) return `Aujourd'hui ${hm}`;
+  if (diff === 1) return `Hier ${hm}`;
+  return `${d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })} ${hm}`;
 }

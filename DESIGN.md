@@ -20,6 +20,8 @@ colors:
   state-ready: "#146C3A"
   state-todo: "#8A4B00"
   alert: "#A0001F"
+  alert-soft: "#FCEBEE"
+  alert-rule: "#F3B5C0"
 typography:
   station-display:
     fontFamily: "Barlow Semi Condensed, Barlow, system-ui, sans-serif"
@@ -48,6 +50,24 @@ typography:
     fontSize: "15px"
     fontWeight: 500
     lineHeight: 1.45
+  station-display-narrow:
+    fontFamily: "Barlow Semi Condensed, Barlow, system-ui, sans-serif"
+    fontSize: "64px"
+    fontWeight: 700
+    lineHeight: 0.92
+  reading:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 500
+    lineHeight: 1.6
+  ui:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+  caption:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
   label:
     fontFamily: "Barlow, system-ui, sans-serif"
     fontSize: "12px"
@@ -58,7 +78,7 @@ rounded:
   control: "8px"
   table: "10px"
   dialog: "14px"
-  pill: "29px"
+  pill: "999px"
 spacing:
   gutter: "40px"
   gutter-narrow: "32px"
@@ -122,7 +142,9 @@ Restrained ink-on-quay shell; each app owns one saturated line colour that flood
 - **Quay White** (#F3F5F8): main ground.
 - **Map Paper** (#FFFFFF): line diagram column, departure row, tables, dialog.
 - **Rule** (#D5DCE6) and **Rule Strong** (#B8C3D2): hairlines, borders, dashed future-line tail.
-- **Signal Muted** (#4A5A73): secondary text, labels (≥4.5:1 on white and quay).
+- **Signal Muted** (#4A5A73): secondary text, labels, placeholders, disabled text (≥4.5:1 on white and quay).
+- **Alert Soft / Alert Rule** (#FCEBEE / #F3B5C0): ground and border of the launch-error message; text in Alert #A0001F.
+- **State Ready / State To-do** (#146C3A / #8A4B00): table state text and dot.
 - **Soft / Selected** (#EEF2F8 / #E6ECF5): hover and selected rows.
 
 ### Named Rules
@@ -140,7 +162,8 @@ Signage voice: condensed bold for station names, the wordmark (tracked 0.16em) a
 - **Station display** (700, 78px / 64px under 820px of page width, lh 0.92): the nameboard name.
 - **Station name** (700, 21px): line diagram stations; 18px in the departures table.
 - **Title** (700, 20px): section headings (Tableau des départs, À propos de …).
-- **Body** (500, 15–16px, lh 1.45–1.6): prose at 65ch max.
+- **Body** (500, 15px, lh 1.45): interface text. **Reading** (500, 16px, lh 1.6): prose at 65ch max.
+- **UI** (600, 14px): buttons, notice, table states. **Caption** (500, 13px): roles under station names, help text, clock date.
 - **Label** (600, 12px, uppercase, 0.08em): table headers and timetable terms only, never above a heading.
 
 ## Layout
@@ -153,7 +176,7 @@ Flat, layered by tone and hairlines. Two soft shadows only: the Lancer button (0
 
 ## Shapes
 
-Circles for stations (ink ring 5px, app colour fill; selected adds an outline ring), pill for the departure button, 8px controls, 10px table container, 14px dialog, 4px tags.
+Circles for stations (ink ring 5px, app colour fill; selected adds an outline ring), pills (999px) for departure buttons and the train, 8px controls, 10px table container, 14px dialog, 4px tags and line tracks. The future-line tail is a dashed border, the transit-map convention for a line not yet open.
 
 ## Components
 
