@@ -2,6 +2,12 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Droits de la bibliothèque (écran local de TERMINUS). Les apps ouvertes (NEXUS, OPTIMUS) n'en reçoivent aucun.",
-  "webviews": ["library"],
-  "permissions": ["core:default"]
+  "webviews": [
+    "library"
+  ],
+  "permissions": [
+    "core:default",
+    "updater:default",
+    "process:allow-restart"
+  ]
 }

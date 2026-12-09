@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "TERMINUS",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "ma.foodipex.terminus",
   "build": {
     "frontendDist": "../dist",
@@ -11,11 +11,15 @@
   },
   "app": {
     "windows": [],
-    "security": { "csp": null }
+    "security": {
+      "csp": null
+    }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "publisher": "Mehdi Bensimmou",
     "shortDescription": "Le launcher de mes apps",
     "icon": [
@@ -26,10 +30,26 @@
       "icons/icon.ico"
     ],
     "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["French"]
+        "languages": [
+          "French"
+        ]
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI4RkJDMTFDOUY4MEMzQUQKUldTdHc0Q2ZITUg3S0hYNHU2aE9NYjV1RkVrSHEyQjdYaGgvTVY3em12Qm5YK1ZHREFCeCt3eUYK",
+      "endpoints": [
+        "https://github.com/medbensito/terminus/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

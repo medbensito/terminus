@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppEntry, loadApps, loadLast, normalizeUrl, saveLast, saveUrl } from "./apps";
 import { closeApp, openApp, reloadApp } from "./tauri";
+import { UpdateBanner } from "./Update";
 
 type Settings = { id: string; launchAfter: boolean } | null;
 
@@ -87,11 +88,12 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <div className="logo">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9FD3F7" strokeWidth="2" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <path d="M14 17.5h7M17.5 14v7" />
+          <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#14213A" />
+            <rect x="12" y="12" width="40" height="9" rx="3" fill="#9FD3F7" />
+            <rect x="28" y="21" width="8" height="32" rx="2" fill="#9FD3F7" />
+            <circle cx="32" cy="32" r="5" fill="#FFC21A" stroke="#14213A" strokeWidth="2" />
+            <circle cx="32" cy="45" r="5" fill="#C8102E" stroke="#14213A" strokeWidth="2" />
           </svg>
           <span className="brand">TERMINUS</span>
         </div>
@@ -103,6 +105,8 @@ export default function App() {
           <span>mehdib</span>
         </div>
       </header>
+
+      <UpdateBanner />
 
       <div className="body">
         <aside className="side">
@@ -159,7 +163,7 @@ export default function App() {
           <section className="about">
             <h2>À PROPOS</h2>
             <p>{current.about}</p>
-            {soon && <p className="note">OPTIMUS n'est pas encore en ligne. Dès qu'il a une adresse, indique-la dans Réglages : le bouton LANCER apparaîtra.</p>}
+            {soon && <p className="note">{current.name} n'est pas encore en ligne. Dès qu'il a une adresse, indique-la dans Réglages : le bouton LANCER apparaîtra.</p>}
           </section>
         </main>
       </div>
@@ -224,31 +228,44 @@ function SettingsDialog(props: { app: AppEntry; launchAfter: boolean; onCancel: 
 }
 
 function HeroArt({ art }: { art: AppEntry["art"] }) {
+  // Style « Schéma » (choisi en M2) : le motif occupe la droite, le nom la gauche.
+  // Hauteur calée sur la bannière, motif aligné à droite.
   if (art === "frise") {
     return (
-      <svg className="art" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
-        <g stroke="#FFC21A" strokeOpacity="0.18">
-          <path d="M0 200H800" />
-          <path d="M100 60V220M250 60V220M400 60V220M550 60V220M700 60V220" />
+      <svg className="art" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+        <g stroke="#FFC21A" strokeOpacity="0.16">
+          <path d="M0 168H560" />
+          <path d="M210 30V190M300 30V190M390 30V190M480 30V190" />
         </g>
-        <rect x="70" y="92" width="150" height="18" rx="3" fill="#FFC21A" />
-        <rect x="180" y="124" width="220" height="18" rx="3" fill="#FFC21A" fillOpacity="0.7" />
-        <rect x="360" y="156" width="170" height="18" rx="3" fill="#FFC21A" fillOpacity="0.45" />
-        <circle cx="470" cy="200" r="7" fill="#FFFFFF" />
+        <g fontFamily="Archivo, sans-serif" fontSize="11" fill="#8BA3B8">
+          <text x="204" y="24">08:30</text>
+          <text x="294" y="24">11:30</text>
+          <text x="384" y="24">14:30</text>
+          <text x="474" y="24">17:30</text>
+        </g>
+        <rect x="230" y="52" width="120" height="16" rx="3" fill="#FFC21A" />
+        <rect x="300" y="82" width="160" height="16" rx="3" fill="#FFC21A" fillOpacity="0.7" />
+        <rect x="390" y="112" width="140" height="16" rx="3" fill="#FFC21A" fillOpacity="0.45" />
+        <path d="M366 40V176" stroke="#FFFFFF" strokeWidth="2" />
+        <circle cx="366" cy="168" r="6" fill="#FFFFFF" />
       </svg>
     );
   }
   return (
-    <svg className="art" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="art" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
       <g stroke="#FFFFFF" strokeOpacity="0.12">
-        <path d="M0 130H800" />
-        <path d="M100 30V230M250 30V230M400 30V230M550 30V230M700 30V230" />
+        <path d="M200 110H560" />
+        <path d="M240 20V200M330 20V200M420 20V200M510 20V200" />
       </g>
-      <g stroke="#FF4D63" strokeWidth="3" fill="none">
-        <path d="M80 130L260 40L330 40L420 130" />
-        <path d="M160 130L300 220L380 220L470 130" />
-        <path d="M300 130L460 60L520 60L640 130" />
-        <path d="M420 130L560 200L640 200L740 130" />
+      <g stroke="#FF7A8A" strokeWidth="3" fill="none" strokeLinejoin="round">
+        <path d="M210 110L300 40L340 40L400 110" />
+        <path d="M260 110L340 180L380 180L440 110" />
+        <path d="M340 110L430 56L462 56L530 110" />
+      </g>
+      <g fill="#FFFFFF">
+        <circle cx="300" cy="40" r="3.5" />
+        <circle cx="340" cy="180" r="3.5" />
+        <circle cx="430" cy="56" r="3.5" />
       </g>
     </svg>
   );

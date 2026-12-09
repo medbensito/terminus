@@ -140,6 +140,8 @@ async fn reload_app(app: AppHandle) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(Running::default())
         .invoke_handler(tauri::generate_handler![open_app, close_app, reload_app])
         .setup(|app| {

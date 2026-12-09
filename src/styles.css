@@ -89,3 +89,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--sky); outli
 .dlgactions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
 .primary { height: 40px; padding: 0 18px; border: 0; border-radius: 3px; background: var(--go); color: #fff; font-weight: 700; font-size: 14px; }
 .primary:hover { filter: brightness(1.12); }
+
+.update { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 20px; background: #1f3a24; color: #e3f2dc; font-size: 14px; border-bottom: 1px solid var(--line); }
+.update strong { color: #fff; }
+.primary.small, .ghost.small { height: 32px; font-size: 13px; }
+.primary.small { padding: 0 14px; }
+.update .ghost.small { color: #e3f2dc; }

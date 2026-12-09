@@ -49,7 +49,6 @@ const DEFAULTS: AppEntry[] = [
     hero: "#5E0A18",
     art: "graphique",
     url: "",
-    soon: true,
   },
 ];
 
