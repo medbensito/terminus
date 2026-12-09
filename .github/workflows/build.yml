@@ -1,0 +1,39 @@
+# Fabrique l'installeur Windows de TERMINUS sur une machine Windows de GitHub
+# et le publie dans l'onglet « Releases » du dépôt.
+# Se lance à la main (onglet Actions → « Fabriquer TERMINUS » → Run workflow).
+name: Fabriquer TERMINUS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "TERMINUS __VERSION__"
+          releaseBody: "Télécharge le fichier TERMINUS_…_x64-setup.exe ci-dessous, puis double-clique dessus pour installer TERMINUS."
+          releaseDraft: false
+          prerelease: false
