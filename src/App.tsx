@@ -4,7 +4,6 @@ import {
   formatDepart,
   loadApps,
   loadDeparts,
-  loadLast,
   normalizeUrl,
   saveDepart,
   saveLast,
@@ -12,6 +11,9 @@ import {
 } from "./apps";
 import { closeApp, openApp, reloadApp } from "./tauri";
 import { UpdateNotice } from "./Update";
+import { TodayPage, todayCaption, useToday } from "./Today";
+
+const TODAY = "today";
 
 type Settings = { id: string; launchAfter: boolean } | null;
 
@@ -20,10 +22,8 @@ const reducedMotion = () =>
 
 export default function App() {
   const [apps, setApps] = useState<AppEntry[]>(() => loadApps());
-  const [selId, setSelId] = useState<string>(() => {
-    const last = loadLast();
-    return loadApps().some((a) => a.id === last) ? last : "nexus";
-  });
+  // TERMINUS s'ouvre toujours sur Aujourd'hui.
+  const [selId, setSelId] = useState<string>(TODAY);
   const [running, setRunning] = useState<AppEntry | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -34,11 +34,14 @@ export default function App() {
   const trainRef = useRef<HTMLSpanElement>(null);
   const stationRefs = useRef<Record<string, HTMLSpanElement | null>>({});
 
+  const onToday = selId === TODAY;
   const current = apps.find((a) => a.id === selId) ?? apps[0];
+  const nexus = apps.find((a) => a.id === "nexus")!;
+  const today = useToday(nexus.url);
 
   const pick = (id: string) => {
     setSelId(id);
-    saveLast(id);
+    if (id !== TODAY) saveLast(id);
     setError("");
   };
 
@@ -152,13 +155,22 @@ export default function App() {
           </h2>
           <div className="line" ref={lineRef}>
             <span className="train" ref={trainRef} aria-hidden="true" />
-            <div className="origin">
+            <button
+              className={"station origin-station" + (onToday ? " on" : "")}
+              aria-current={onToday ? "page" : undefined}
+              onClick={() => pick(TODAY)}
+            >
               <span className="origin-dot" aria-hidden="true" />
-              <span className="origin-name">Terminus</span>
-              <span className="origin-note">départ</span>
-            </div>
+              <span className="station-text">
+                <span className="station-top">
+                  <span className="station-name">Aujourd'hui</span>
+                  {onToday && <span className="here">Vous êtes ici</span>}
+                </span>
+                <span className="station-role num">{todayCaption(today)}</span>
+              </span>
+            </button>
             {apps.map((a, i) => {
-              const on = a.id === selId;
+              const on = !onToday && a.id === selId;
               return (
                 <button
                   key={a.id}
@@ -190,6 +202,18 @@ export default function App() {
         </nav>
 
         <main className="page">
+          {onToday ? (
+            <TodayPage
+              today={today}
+              busy={busy}
+              onOpenNexus={() => {
+                if (!nexus.url) setSettings({ id: nexus.id, launchAfter: true });
+                else void launch(nexus);
+              }}
+              onSetAddress={() => setSettings({ id: nexus.id, launchAfter: false })}
+            />
+          ) : (
+          <>
           <section
             className="board"
             style={{ background: current.color, color: current.ink }}
@@ -305,6 +329,8 @@ export default function App() {
               </p>
             )}
           </section>
+          </>
+          )}
         </main>
       </div>
 

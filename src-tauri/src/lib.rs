@@ -136,6 +136,55 @@ async fn reload_app(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Réponse brute d'un appel à NEXUS, rendue à la bibliothèque.
+#[derive(serde::Serialize)]
+struct NexusReply {
+    status: u16,
+    body: String,
+}
+
+/// Appel au serveur de NEXUS pour l'écran Aujourd'hui.
+/// Fait côté Rust : la page locale de TERMINUS ne peut pas appeler NEXUS directement
+/// (règles CORS du navigateur). Seules deux routes sont permises : connexion et planning du jour.
+#[tauri::command]
+async fn nexus_call(
+    base: String,
+    method: String,
+    path: String,
+    code: Option<String>,
+    body: Option<String>,
+) -> Result<NexusReply, String> {
+    let allowed = matches!(
+        (method.as_str(), path.as_str()),
+        ("GET", "/api/login") | ("POST", "/api/login") | ("GET", "/api/planning")
+    );
+    if !allowed {
+        return Err("Appel non permis.".into());
+    }
+    let base = Url::parse(base.trim()).map_err(|_| "Adresse de NEXUS invalide.".to_string())?;
+    if base.scheme() != "https" && base.scheme() != "http" {
+        return Err("Adresse de NEXUS invalide.".into());
+    }
+    let url = base.join(&path).map_err(|_| "Adresse de NEXUS invalide.".to_string())?;
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(12))
+        .user_agent(concat!("TERMINUS/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut request = if method == "POST" { client.post(url) } else { client.get(url) };
+    if let Some(code) = code.filter(|c| !c.trim().is_empty()) {
+        request = request.header("X-Nexus-Access-Code", code.trim());
+    }
+    if let Some(body) = body {
+        request = request.header("Content-Type", "application/json").body(body);
+    }
+    let response = request.send().await.map_err(|_| "offline".to_string())?;
+    let status = response.status().as_u16();
+    let body = response.text().await.map_err(|_| "offline".to_string())?;
+    Ok(NexusReply { status, body })
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -143,7 +192,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Running::default())
-        .invoke_handler(tauri::generate_handler![open_app, close_app, reload_app])
+        .invoke_handler(tauri::generate_handler![open_app, close_app, reload_app, nexus_call])
         .setup(|app| {
             let window = WindowBuilder::new(app, "main")
                 .title("TERMINUS")

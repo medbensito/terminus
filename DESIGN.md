@@ -20,6 +20,8 @@ colors:
   state-ready: "#146C3A"
   state-todo: "#8A4B00"
   alert: "#A0001F"
+  warn-soft: "#FFF4DE"
+  warn-rule: "#F0C987"
   alert-soft: "#FCEBEE"
   alert-rule: "#F3B5C0"
 typography:
@@ -55,6 +57,19 @@ typography:
     fontSize: "64px"
     fontWeight: 700
     lineHeight: 0.92
+  wave-clock:
+    fontFamily: "Barlow Semi Condensed, Barlow, system-ui, sans-serif"
+    fontSize: "92px"
+    fontWeight: 700
+    lineHeight: 0.95
+  wave-clock-narrow:
+    fontFamily: "Barlow Semi Condensed, Barlow, system-ui, sans-serif"
+    fontSize: "72px"
+    fontWeight: 700
+  countdown:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 600
   reading:
     fontFamily: "Barlow, system-ui, sans-serif"
     fontSize: "16px"
@@ -144,7 +159,8 @@ Restrained ink-on-quay shell; each app owns one saturated line colour that flood
 - **Rule** (#D5DCE6) and **Rule Strong** (#B8C3D2): hairlines, borders, dashed future-line tail.
 - **Signal Muted** (#4A5A73): secondary text, labels, placeholders, disabled text (≥4.5:1 on white and quay).
 - **Alert Soft / Alert Rule** (#FCEBEE / #F3B5C0): ground and border of the launch-error message; text in Alert #A0001F.
-- **State Ready / State To-do** (#146C3A / #8A4B00): table state text and dot.
+- **State Ready / State To-do** (#146C3A / #8A4B00): table state text and dot; State To-do also colours a countdown under 15 minutes and the offline notice text.
+- **Warn Soft / Warn Rule** (#FFF4DE / #F0C987): ground and border of the offline / NEXUS-error notice on Aujourd'hui.
 - **Soft / Selected** (#EEF2F8 / #E6ECF5): hover and selected rows.
 
 ### Named Rules
@@ -185,6 +201,7 @@ Circles for stations (ink ring 5px, app colour fill; selected adds an outline ri
 - **Departure row**: Lancer (ink pill, arrow nudges on hover, "Départ…" while the train runs), timetable (S'ouvre, Adresse, Dernier départ), Réglages (quiet).
 - **Tableau des départs**: one row per app, state dot (Prête / Adresse à renseigner), quick Lancer.
 - **Info notice**: "Info" tag + update message, ink small buttons, inline progress bar.
+- **Aujourd'hui** (default screen): the line's origin stop, ink nameboard with the date and a line motif (terminus bar, NEXUS and OPTIMUS stops). Next-wave board: left column "Mise à quai" with the dock time in Wave Clock (92px, 72px narrow) and the countdown; right column the vehicle count and a platform grid of vehicles (kind tag: Remorque filled ink, Porteur and PT & 14T outlined; number in display type). "Ouvrir NEXUS" ink pill. States: address missing, NEXUS login (identifier + password, or access code), loading, planning not loaded yet, last wave departed, offline / error notice keeping the last data with its time. Source line with Actualiser and Se déconnecter de NEXUS as underlined text buttons.
 - **Run bar**: ink, Bibliothèque back button, mini line with the app's bullet, name, role, reload.
 - **Settings dialog**: head painted in the app colour, address field with help and error.
 
